@@ -175,6 +175,27 @@ else:
     path.write_text(source.replace(anchor, patch + anchor, 1))
     print("[*] Android multi-user patch applied successfully")
 PY
+    # CyberLab: Termux:X11 multi-user support
+    local x11_loader="termux-apps-main/termux-x11/shell-loader/src/main/java/com/termux/x11/Loader.java"
+
+    python3 - "$x11_loader" <<'PY' || return 1
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_text()
+
+old = "PackageManager.GET_SIGNATURES, 0)"
+new = "PackageManager.GET_SIGNATURES, android.os.Process.myUid() / 100000)"
+
+if source.count(old) == 2:
+    path.write_text(source.replace(old, new))
+    print("[*] CyberLab X11 multi-user patch applied")
+elif source.count(new) == 2:
+    print("[*] CyberLab X11 patch already applied")
+else:
+    raise SystemExit("[!] Unexpected X11 Loader.java source")
+PY
 
     if [[ "$TERMUX_APP__PACKAGE_NAME" != "com.termux" ]]; then
         replace_termux_name termux-apps-main "$TERMUX_APP__PACKAGE_NAME"
