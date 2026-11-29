@@ -21,6 +21,10 @@ This script builds a [termux/termux-app](https://github.com/termux/termux-app) o
 <img width="1148" height="250" alt="image" src="https://github.com/user-attachments/assets/7bbc8338-1c9e-4a34-966f-87a65cadc471" />
 
 
+For F-Droid builds, the generator pins the Termux package recipes in `scripts/termux_generator_steps.sh` and the matching Docker image in `f-droid-patches/bootstrap-patches/docker-fixes.patch`. Update and test them together to pick up upstream fixes.
+
+`Publish CyberLab Termux` runs separately after a successful build on `main`. You can also run it manually to publish the newest successful build with an available artifact without recompiling.
+
 ## Building Termux locally
 
 ### Dependencies

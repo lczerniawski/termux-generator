@@ -45,9 +45,6 @@ check_names() {
 clean_docker() {
     docker container kill "$TERMUX_GENERATOR_CONTAINER_NAME" 2> /dev/null || true
     docker container rm -f "$TERMUX_GENERATOR_CONTAINER_NAME" 2>/dev/null || true
-    if ! docker image rm ghcr.io/termux/package-builder 2>/dev/null; then
-        echo "[*] Warning: not removing Docker package builder image for \"F-Droid\" Termux, likely because it is either not downloaded yet, or in use by other containers."
-    fi
     if ! docker image rm ghcr.io/termux-play-store/package-builder 2>/dev/null; then
         echo "[*] Warning: not removing Docker package builder image for \"Google Play\" Termux, likely because it is either not downloaded yet, or in use by other containers."
     fi
@@ -60,7 +57,11 @@ clean_artifacts() {
 # Funktion, um Repositories herunterzuladen
 download() {
     if [[ "$TERMUX_APP_TYPE" == "f-droid" ]]; then
-        git clone --depth 1 https://github.com/termux/termux-packages.git               termux-packages-main
+        # Keep the bootstrap recipes on the last working revision before the Tcl/Tk 9 transition.
+        git init -q termux-packages-main
+        git -C termux-packages-main remote add origin https://github.com/termux/termux-packages.git
+        git -C termux-packages-main fetch --depth 1 origin 9d676c27ee7ba1cae52a2494457601428647177d
+        git -C termux-packages-main checkout --detach FETCH_HEAD
         git clone --depth 1 https://github.com/termux/termux-tasker.git                 termux-apps-main/termux-tasker
         git clone --depth 1 https://github.com/termux/termux-float.git                  termux-apps-main/termux-float
         git clone --depth 1 https://github.com/termux/termux-widget.git                 termux-apps-main/termux-widget

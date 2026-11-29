@@ -103,7 +103,8 @@ jobs:
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/fdroid-venv"
           source "$RUNNER_TEMP/fdroid-venv/bin/activate"
-          python -m pip install --upgrade pip fdroidserver
+          # Match the pair that parsed these APKs and deployed successfully.
+          python -m pip install 'fdroidserver==2.4.6' 'androguard==4.1.4'
           fdroid --version
           python -m pip show androguard
           mkdir -p fdroid/repo fdroid/metadata
@@ -169,4 +170,3 @@ jobs:
       - name: Deploy F-Droid repository to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        

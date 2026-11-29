@@ -27,6 +27,13 @@
  	rm -Rf $TERMUX_STANDALONE_TOOLCHAIN/sysroot/usr/local
 --- a/scripts/run-docker.sh
 +++ b/scripts/run-docker.sh
+@@ -4,5 +4,5 @@
+ TERMUX_SCRIPTDIR=$(cd "$(realpath "$(dirname "$0")")"; cd ..; pwd)
+-: ${TERMUX_BUILDER_IMAGE_NAME:=ghcr.io/termux/package-builder}
++: ${TERMUX_BUILDER_IMAGE_NAME:=ghcr.io/termux/package-builder@sha256:a57cb23864419a08c2968af1a3d833d56ce3d5a40c10662710823dad5a13c4be}
+ : ${CONTAINER_NAME:=termux-package-builder}
+ : ${TERMUX_DOCKER_RUN_EXTRA_ARGS:=}
+ : ${TERMUX_DOCKER_EXEC_EXTRA_ARGS:=}
 @@ -92,7 +92,7 @@ if [ "$UNAME" = Darwin ]; then
  	SEC_OPT=""
  else
