@@ -137,20 +137,49 @@ EOF
 patch_apps() {
     apply_patches "$TERMUX_APP_TYPE-patches/app-patches" termux-apps-main
 
-	if [[ "$TERMUX_APP__USER_PATH" != "/data/data" ]]; then
-		replace_termux_user_path termux-apps-main "$TERMUX_APP__USER_PATH"
+    if [[ "$TERMUX_APP__USER_PATH" != "/data/data" ]]; then
+        replace_termux_user_path termux-apps-main "$TERMUX_APP__USER_PATH"
 
         portable_sed_i -e "s|\!PackageUtils.isCurrentUserThePrimaryUser(activity)|false|g" \
-			termux-apps-main/termux-app/app/src/main/java/com/termux/app/TermuxInstaller.java
+            termux-apps-main/termux-app/app/src/main/java/com/termux/app/TermuxInstaller.java
 
-		portable_sed_i -e "s|data/data|${TERMUX_APP__USER_PATH:1}|g" \
-			termux-apps-main/termux-x11/shell-loader/companion-package.gradle
-	fi
+        portable_sed_i -e "s|data/data|${TERMUX_APP__USER_PATH:1}|g" \
+            termux-apps-main/termux-x11/shell-loader/companion-package.gradle
+    fi
+
+    # CyberLab: export actual Android user ID
+    local env_file="termux-apps-main/termux-app/termux-shared/src/main/java/com/termux/shared/termux/shell/command/environment/TermuxShellEnvironment.java"
+
+    python3 - "$env_file" <<'PY' || return 1
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+source = path.read_text()
+
+anchor = "environment.put(ENV_HOME, TermuxConstants.TERMUX_HOME_DIR_PATH);"
+
+patch = """// CyberLab: Android multi-user environment support.
+        environment.put("TERMUX__USER_ID",
+            String.valueOf(android.os.Process.myUid() / 100000));
+        environment.put("TERMUX_APP__USER_ID",
+            String.valueOf(android.os.Process.myUid() / 100000));
+
+        """
+
+if patch in source:
+    print("[*] Android multi-user patch already applied")
+elif source.count(anchor) != 1:
+    raise SystemExit("[!] Cannot apply Android multi-user patch")
+else:
+    path.write_text(source.replace(anchor, patch + anchor, 1))
+    print("[*] Android multi-user patch applied successfully")
+PY
 
     if [[ "$TERMUX_APP__PACKAGE_NAME" != "com.termux" ]]; then
-		replace_termux_name termux-apps-main "$TERMUX_APP__PACKAGE_NAME"
+        replace_termux_name termux-apps-main "$TERMUX_APP__PACKAGE_NAME"
 
-		migrate_termux_folder_tree termux-apps-main "$TERMUX_APP__PACKAGE_NAME"
+        migrate_termux_folder_tree termux-apps-main "$TERMUX_APP__PACKAGE_NAME"
     fi
 }
 
