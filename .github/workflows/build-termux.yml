@@ -4,168 +4,309 @@ on:
   workflow_dispatch:
     inputs:
       add:
-        description: "Include additional packages in bootstrap in a comma-separated list."
+        description: "Additional bootstrap packages (comma-separated)"
         required: false
+        default: "wget,curl,proot,proot-distro,git,tar,xz-utils,coreutils"
       name:
-        description: "Specify TERMUX_APP__PACKAGE_NAME name."
+        description: "Android package name"
         required: false
+        default: "com.termux"
       user-path:
-        description: "Specify TERMUX_APP__USER_PATH path."
+        description: "Android user data path (Cyber Lab = /data/user/10)"
         required: false
+        default: "/data/user/10"
       type:
-        description: "Specify the Termux project to fork [f-droid, play-store]. Defaults to f-droid."
+        description: "Termux build type [f-droid, play-store]"
         required: false
+        default: "f-droid"
       architectures:
-        description: "Specify the bootstrap architectures to include in a comma-separated list [aarch64,arm,x86_64,i686]."
+        description: "Bootstrap architectures"
         required: false
+        default: "aarch64"
       bootstrap-second-stage:
-        description: "Automatically execute termux-bootstrap-second-stage.sh."
-        required: false
+        description: "Automatically execute termux-bootstrap-second-stage.sh"
         type: boolean
         default: true
       ssh-server:
-        description: "Bundle an SSH server with the default password 'changeme'."
-        required: false
+        description: "Enable SSH server with insecure default password 'changeme'"
         type: boolean
+        default: false
       bootstrap:
-        description: "Build the bootstrap(s)."
-        required: false
+        description: "Build bootstrap"
         type: boolean
         default: true
       terminal:
-        description: "Build the Terminal app."
-        required: false
+        description: "Build Terminal"
         type: boolean
         default: true
       tasker:
-        description: "Build the Tasker addon app."
-        required: false
+        description: "Build Tasker addon"
         type: boolean
         default: true
       float:
-        description: "Build the Float addon app."
-        required: false
+        description: "Build Float addon"
         type: boolean
         default: true
       widget:
-        description: "Build the Widget addon app."
-        required: false
+        description: "Build Widget addon"
         type: boolean
         default: true
       api:
-        description: "Build the API addon app."
-        required: false
+        description: "Build API addon"
         type: boolean
         default: true
       boot:
-        description: "Build the Boot addon app."
-        required: false
+        description: "Build Boot addon"
         type: boolean
         default: true
       styling:
-        description: "Build the Styling addon app."
-        required: false
+        description: "Build Styling addon"
         type: boolean
         default: true
       gui:
-        description: "Build the GUI addon app."
-        required: false
+        description: "Build GUI addon"
         type: boolean
         default: true
       x11:
-        description: "Build the X11 addon app."
-        required: false
+        description: "Build X11 addon"
         type: boolean
         default: true
       plugin:
-        description: "Specify plugin."
+        description: "Generator plugin"
         required: false
+      publish:
+        description: "Publish signed GitHub Release and F-Droid feed"
+        type: boolean
+        default: false
+
+concurrency:
+  group: termux-build-and-publish
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - name: Clone repository
+      - name: Checkout
         uses: actions/checkout@v4
-      - name: Set --add
-        if: "${{ github.event.inputs.add != '' }}"
-        run: echo "ADDITIONAL_PACKAGES=--add ${{ github.event.inputs.add }}" >> $GITHUB_ENV
-      - name: Set --name
-        if: "${{ github.event.inputs.name != '' }}"
-        run: echo "TERMUX_APP__PACKAGE_NAME=--name ${{ github.event.inputs.name }}" >> $GITHUB_ENV
-      - name: Set --user-path
-        if: "${{ github.event.inputs.user-path != '' }}"
-        run: echo "TERMUX_APP__PACKAGE_NAME=--user-path ${{ github.event.inputs.user-path }}" >> $GITHUB_ENV
-      - name: Set --type
-        if: "${{ github.event.inputs.type != '' }}"
-        run: echo "TERMUX_APP_TYPE=--type ${{ github.event.inputs.type }}" >> $GITHUB_ENV
-      - name: Set --architectures
-        if: "${{ github.event.inputs.architectures != '' }}"
-        run: echo "BOOTSTRAP_ARCHITECTURES=--architectures ${{ github.event.inputs.architectures }}" >> $GITHUB_ENV
-      - name: Set --disable-bootstrap-second-stage
-        if: "${{ github.event.inputs.bootstrap-second-stage == 'false' }}"
-        run: echo "DISABLE_BOOTSTRAP_SECOND_STAGE=--disable-bootstrap-second-stage" >> $GITHUB_ENV
-      - name: Set --enable-ssh-server
-        if: "${{ github.event.inputs.ssh-server == 'true' }}"
-        run: echo "ENABLE_SSH_SERVER=--enable-ssh-server" >> $GITHUB_ENV
-      - name: Set --disable-bootstrap
-        if: "${{ github.event.inputs.bootstrap == 'false' }}"
-        run: echo "DISABLE_BOOTSTRAP=--disable-bootstrap" >> $GITHUB_ENV
-      - name: Set --disable-terminal
-        if: "${{ github.event.inputs.terminal == 'false' }}"
-        run: echo "DISABLE_TERMINAL=--disable-terminal" >> $GITHUB_ENV
-      - name: Set --disable-tasker
-        if: "${{ github.event.inputs.tasker == 'false' }}"
-        run: echo "DISABLE_TASKER=--disable-tasker" >> $GITHUB_ENV
-      - name: Set --disable-float
-        if: "${{ github.event.inputs.float == 'false' }}"
-        run: echo "DISABLE_FLOAT=--disable-float" >> $GITHUB_ENV
-      - name: Set --disable-widget
-        if: "${{ github.event.inputs.widget == 'false' }}"
-        run: echo "DISABLE_WIDGET=--disable-widget" >> $GITHUB_ENV
-      - name: Set --disable-api
-        if: "${{ github.event.inputs.api == 'false' }}"
-        run: echo "DISABLE_API=--disable-api" >> $GITHUB_ENV
-      - name: Set --disable-boot
-        if: "${{ github.event.inputs.boot == 'false' }}"
-        run: echo "DISABLE_BOOT=--disable-boot" >> $GITHUB_ENV
-      - name: Set --disable-styling
-        if: "${{ github.event.inputs.styling == 'false' }}"
-        run: echo "DISABLE_STYLING=--disable-styling" >> $GITHUB_ENV
-      - name: Set --disable-gui
-        if: "${{ github.event.inputs.gui == 'false' }}"
-        run: echo "DISABLE_GUI=--disable-gui" >> $GITHUB_ENV
-      - name: Set --disable-x11
-        if: "${{ github.event.inputs.x11 == 'false' }}"
-        run: echo "DISABLE_X11=--disable-x11" >> $GITHUB_ENV
-      - name: Set --plugin
-        if: "${{ github.event.inputs.plugin != '' }}"
-        run: echo "PLUGIN=--plugin ${{ github.event.inputs.plugin }}" >> $GITHUB_ENV
-      - name: Build Termux
+
+      - name: Set unique, increasing Android version codes for every run
+        shell: bash
         run: |
-          ./build-termux.sh \
-                $ADDITIONAL_PACKAGES \
-                $TERMUX_APP__PACKAGE_NAME \
-                $TERMUX_APP_TYPE \
-                $BOOTSTRAP_ARCHITECTURES \
-                $DISABLE_BOOTSTRAP_SECOND_STAGE \
-                $ENABLE_SSH_SERVER \
-                $DISABLE_BOOTSTRAP \
-                $DISABLE_TERMINAL \
-                $DISABLE_TASKER \
-                $DISABLE_FLOAT \
-                $DISABLE_WIDGET \
-                $DISABLE_API \
-                $DISABLE_BOOT \
-                $DISABLE_STYLING \
-                $DISABLE_GUI \
-                $DISABLE_X11 \
-                $PLUGIN
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4.6.0
+          set -euo pipefail
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/cyberlab-version.gradle" <<'GRADLE'
+          def run = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER'))
+          def code = 100000 + run
+          gradle.beforeProject { project ->
+              project.plugins.withId('com.android.application') {
+                  project.extensions.getByName('androidComponents').finalizeDsl { dsl ->
+                      dsl.defaultConfig.versionCode = code
+                      def oldName = dsl.defaultConfig.versionName
+                      if (oldName) {
+                          def cleanName = oldName.replaceFirst(/\+cyberlab\.\d+$/, '')
+                          dsl.defaultConfig.versionName = cleanName + "+cyberlab." + run
+                      }
+                  }
+              }
+          }
+          GRADLE
+          echo "EXPECTED_VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+
+      - name: Build Termux and addons
+        shell: bash
+        env:
+          INPUT_ADD: ${{ inputs.add }}
+          INPUT_NAME: ${{ inputs.name }}
+          INPUT_USER_PATH: ${{ inputs['user-path'] }}
+          INPUT_TYPE: ${{ inputs.type }}
+          INPUT_ARCH: ${{ inputs.architectures }}
+          INPUT_SECOND_STAGE: ${{ inputs['bootstrap-second-stage'] }}
+          INPUT_SSH: ${{ inputs['ssh-server'] }}
+          INPUT_BOOTSTRAP: ${{ inputs.bootstrap }}
+          INPUT_TERMINAL: ${{ inputs.terminal }}
+          INPUT_TASKER: ${{ inputs.tasker }}
+          INPUT_FLOAT: ${{ inputs.float }}
+          INPUT_WIDGET: ${{ inputs.widget }}
+          INPUT_API: ${{ inputs.api }}
+          INPUT_BOOT: ${{ inputs.boot }}
+          INPUT_STYLING: ${{ inputs.styling }}
+          INPUT_GUI: ${{ inputs.gui }}
+          INPUT_X11: ${{ inputs.x11 }}
+          INPUT_PLUGIN: ${{ inputs.plugin }}
+        run: |
+          set -euo pipefail
+          args=()
+          [[ -z "$INPUT_ADD" ]] || args+=(--add "$INPUT_ADD")
+          [[ -z "$INPUT_NAME" ]] || args+=(--name "$INPUT_NAME")
+          [[ -z "$INPUT_USER_PATH" ]] || args+=(--user-path "$INPUT_USER_PATH")
+          [[ -z "$INPUT_TYPE" ]] || args+=(--type "$INPUT_TYPE")
+          [[ -z "$INPUT_ARCH" ]] || args+=(--architectures "$INPUT_ARCH")
+          [[ "$INPUT_SECOND_STAGE" != "false" ]] || args+=(--disable-bootstrap-second-stage)
+          [[ "$INPUT_SSH" != "true" ]] || args+=(--enable-ssh-server)
+          [[ "$INPUT_BOOTSTRAP" != "false" ]] || args+=(--disable-bootstrap)
+          [[ "$INPUT_TERMINAL" != "false" ]] || args+=(--disable-terminal)
+          [[ "$INPUT_TASKER" != "false" ]] || args+=(--disable-tasker)
+          [[ "$INPUT_FLOAT" != "false" ]] || args+=(--disable-float)
+          [[ "$INPUT_WIDGET" != "false" ]] || args+=(--disable-widget)
+          [[ "$INPUT_API" != "false" ]] || args+=(--disable-api)
+          [[ "$INPUT_BOOT" != "false" ]] || args+=(--disable-boot)
+          [[ "$INPUT_STYLING" != "false" ]] || args+=(--disable-styling)
+          [[ "$INPUT_GUI" != "false" ]] || args+=(--disable-gui)
+          [[ "$INPUT_X11" != "false" ]] || args+=(--disable-x11)
+          [[ -z "$INPUT_PLUGIN" ]] || args+=(--plugin "$INPUT_PLUGIN")
+          ./build-termux.sh "${args[@]}"
+
+      - name: Verify all APK version codes
+        shell: bash
+        run: |
+          set -euo pipefail
+          AAPT="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name aapt -type f | sort -V | tail -n 1)"
+          test -x "$AAPT"
+          shopt -s nullglob
+          apks=(./*.apk)
+          ((${#apks[@]} > 0)) || { echo "Bootstrap-only build; APK check skipped"; exit 0; }
+          for apk in "${apks[@]}"; do
+            metadata="$($AAPT dump badging "$apk" | sed -n '1p')"
+            echo "${apk}: ${metadata}"
+            [[ "$metadata" == *"versionCode='$EXPECTED_VERSION_CODE'"* ]] || {
+              echo "ERROR: APK versionCode was not overridden: $apk" >&2
+              exit 1
+            }
+          done
+
+      - name: Preserve raw build artifacts
+        uses: actions/upload-artifact@v4
         with:
           name: Termux APKs or bootstraps
           path: |
             ./*.apk
             ./*.zip
             ./*.xz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: ${{ inputs.publish && needs.build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: Termux APKs or bootstraps
+          path: dist
+
+      - name: Restore persistent private signing keys
+        shell: bash
+        env:
+          KEY_B64: ${{ secrets.CYBERLAB_KEYSTORE_B64 }}
+          CYBERLAB_KEYSTORE_PASSWORD: ${{ secrets.CYBERLAB_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ -n "$KEY_B64" && -n "$CYBERLAB_KEYSTORE_PASSWORD" ]] || {
+            echo "Configure CYBERLAB_KEYSTORE_B64 and CYBERLAB_KEYSTORE_PASSWORD as GitHub Actions secrets" >&2
+            exit 1
+          }
+          printf '%s' "$KEY_B64" | base64 --decode > "$RUNNER_TEMP/cyberlab-signing.p12"
+          chmod 600 "$RUNNER_TEMP/cyberlab-signing.p12"
+          for alias in termuxapp fdroidrepo; do
+            keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/cyberlab-signing.p12" \
+              -alias "$alias" -storepass "$CYBERLAB_KEYSTORE_PASSWORD" > /dev/null
+          done
+
+      - name: Sign all APKs using the same private APK key
+        shell: bash
+        env:
+          CYBERLAB_KEYSTORE_PASSWORD: ${{ secrets.CYBERLAB_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          mkdir -p signed
+          shopt -s nullglob
+          apks=(dist/*.apk)
+          ((${#apks[@]} > 0)) || { echo 'No APKs found'; exit 1; }
+          for apk in "${apks[@]}"; do
+            dest="signed/$(basename "$apk")"
+            "$APKSIGNER" sign \
+              --ks "$RUNNER_TEMP/cyberlab-signing.p12" --ks-type PKCS12 \
+              --ks-key-alias termuxapp \
+              --ks-pass env:CYBERLAB_KEYSTORE_PASSWORD \
+              --key-pass env:CYBERLAB_KEYSTORE_PASSWORD \
+              --out "$dest" "$apk"
+            "$APKSIGNER" verify --verbose "$dest"
+          done
+
+      - name: Assemble signed F-Droid repository
+        shell: bash
+        env:
+          CYBERLAB_KEYSTORE_PASSWORD: ${{ secrets.CYBERLAB_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fdroidserver
+          mkdir -p fdroid/repo fdroid/metadata
+          AAPT="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name aapt -type f | sort -V | tail -n 1)"
+          declare -A packages=()
+          shopt -s nullglob
+          for apk in signed/*.apk; do
+            # Same package ID/versionCode as the standalone X11 build. Keep
+            # sharedUid variant in GitHub Release, not in the single F-Droid catalog.
+            [[ "$apk" != *sharedUid* ]] || continue
+            pkg="$($AAPT dump badging "$apk" | sed -n "1s/^package: name='\([^']*\)'.*/\1/p")"
+            [[ -n "$pkg" ]] || { echo "Cannot read package ID: $apk" >&2; exit 1; }
+            [[ -z "${packages[$pkg]:-}" ]] || { echo "Duplicate F-Droid package: $pkg" >&2; exit 1; }
+            packages[$pkg]=1
+            cp "$apk" fdroid/repo/
+          done
+          cat > fdroid/config.yml <<EOF
+          repo_url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/repo
+          repo_name: CyberLab Termux
+          repo_description: Personal ARM64 Termux and addons for Android user 10
+          keystore: $RUNNER_TEMP/cyberlab-signing.p12
+          repo_keyalias: fdroidrepo
+          keystorepass: {env: CYBERLAB_KEYSTORE_PASSWORD}
+          keypass: {env: CYBERLAB_KEYSTORE_PASSWORD}
+          EOF
+          (
+            cd fdroid
+            fdroid update --create-metadata
+            test -s repo/index-v1.jar
+            test -s repo/index-v2.json
+          )
+          mkdir -p site
+          cp -a fdroid/repo site/repo
+          cat > site/index.html <<'HTML'
+          <!doctype html><html lang="en"><meta charset="utf-8">
+          <title>CyberLab Termux F-Droid repository</title>
+          <h1>CyberLab Termux</h1>
+          <p>Add <a href="repo/">this F-Droid repository</a> to an F-Droid client.</p>
+          HTML
+
+      - name: Create GitHub Release with every signed APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "cyberlab-${GITHUB_RUN_NUMBER}" signed/*.apk \
+            --title "CyberLab Termux build ${GITHUB_RUN_NUMBER}" \
+            --notes "Signed custom Termux and addons for Android user 10. Version code: $((100000 + GITHUB_RUN_NUMBER)). For fresh installs use the F-Droid repository; do not mix signing certificates."
+
+      - name: Upload F-Droid Pages content
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy F-Droid repository to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        
