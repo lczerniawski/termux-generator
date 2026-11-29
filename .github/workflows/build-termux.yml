@@ -6,7 +6,7 @@ on:
       add:
         description: "Additional bootstrap packages (comma-separated)"
         required: false
-        default: "wget,curl,proot,proot-distro,git,tar,xz-utils,coreutils"
+        default: "wget,curl,proot,proot-distro,git,tar,xz-utils,coreutils,axel"
       name:
         description: "Android package name"
         required: false
