@@ -177,6 +177,8 @@ else:
     print("[*] Android multi-user patch applied successfully")
 PY
     # CyberLab: Termux:X11 multi-user support
+	echo "[*] Searching for X11 Loader.java"
+	find termux-apps-main/termux-x11 -name Loader.java -print
     local x11_loader="termux-apps-main/termux-x11/shell-loader/src/main/java/com/termux/x11/Loader.java"
 
     python3 - "$x11_loader" <<'PY' || return 1
