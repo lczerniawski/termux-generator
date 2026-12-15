@@ -80,12 +80,19 @@ download() {
         git clone --depth 1 https://github.com/termux-play-store/termux-packages.git    termux-packages-main
         git clone --depth 1 https://github.com/termux-play-store/termux-apps.git        termux-apps-main
     fi
-    git clone --depth 1 --recursive https://github.com/termux/termux-x11.git        termux-apps-main/termux-x11
-}
-
-install_plugin() {
-    apply_patches "plugins/$TERMUX_GENERATOR_PLUGIN/$TERMUX_APP_TYPE-patches/bootstrap-patches" termux-packages-main
-    apply_patches "plugins/$TERMUX_GENERATOR_PLUGIN/$TERMUX_APP_TYPE-patches/app-patches" termux-apps-main
+	git clone --recursive \
+	    https://github.com/termux/termux-x11.git \
+	    termux-apps-main/termux-x11
+	
+	git -C termux-apps-main/termux-x11 checkout \
+	    cc507ac9659b74b48a8cb97363128f1fdb827bd1
+	
+	git -C termux-apps-main/termux-x11 \
+	    submodule update --init --recursive}
+	
+	install_plugin() {
+	    apply_patches "plugins/$TERMUX_GENERATOR_PLUGIN/$TERMUX_APP_TYPE-patches/bootstrap-patches" termux-packages-main
+	    apply_patches "plugins/$TERMUX_GENERATOR_PLUGIN/$TERMUX_APP_TYPE-patches/app-patches" termux-apps-main
 }
 
 # Funktion, um Bootstrap-Patches anzuwenden
