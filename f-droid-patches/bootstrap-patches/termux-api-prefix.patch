@@ -1,11 +1,15 @@
 diff --git a/packages/termux-api/build.sh b/packages/termux-api/build.sh
 --- a/packages/termux-api/build.sh
 +++ b/packages/termux-api/build.sh
-@@ -11,3 +11,7 @@
+@@ -11,3 +11,12 @@
  TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
  -DCMAKE_POLICY_VERSION_MINIMUM=3.5
  "
 +
 +termux_step_pre_configure() {
 +	export CFLAGS+=" -DPREFIX=\\\"${TERMUX_PREFIX}\\\""
++	sed -i 's/child_argv\[3\] = "0";/static char user_id[16];\
++    snprintf(user_id, sizeof(user_id), "%u", (unsigned)(getuid() \/ 100000));\
++    child_argv[3] = user_id;/' \
++		"$TERMUX_PKG_SRCDIR/termux-api.c"
 +}
