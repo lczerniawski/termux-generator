@@ -1,7 +1,7 @@
 diff --git a/packages/termux-api/build.sh b/packages/termux-api/build.sh
 --- a/packages/termux-api/build.sh
 +++ b/packages/termux-api/build.sh
-@@ -11,3 +11,12 @@
+@@ -11,3 +11,11 @@
  TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
  -DCMAKE_POLICY_VERSION_MINIMUM=3.5
  "
